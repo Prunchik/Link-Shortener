@@ -1,0 +1,13 @@
+package link
+
+type LinkCreateRequest struct {
+	Url string `json:"Url" validate:"required,url"`
+}
+type LinkUpdateRequest struct {
+	Url  string `json:"Url" validate:"required,url"`
+	Hash string `json:"hash"`
+}
+type GetAllLinkResponse struct {
+	Links []Link `json:"links"`
+	Count int64  `json:"count"`
+}
