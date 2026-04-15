@@ -2,22 +2,23 @@ package auth
 
 import (
 	"demo1/internal/user"
+	"demo1/pkg/di"
 	"errors"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthService struct {
-	UserRepository *user.Repository
+	UserRepository di.IUserRepository
 }
 
-func NewAuthService(repository *user.Repository) *AuthService {
+func NewAuthService(userRepository di.IUserRepository) *AuthService {
 	return &AuthService{
-		UserRepository: repository,
+		UserRepository: userRepository,
 	}
 }
 
-func (service *AuthService) Login(email, password string) (string, error) {
+func (service *AuthService) SearchLogin(email, password string) (string, error) {
 	existedUser, _ := service.UserRepository.FindByEmail(email)
 	if existedUser == nil {
 		return "", errors.New("invalid credentials")
@@ -29,7 +30,7 @@ func (service *AuthService) Login(email, password string) (string, error) {
 	return existedUser.Email, nil
 }
 
-func (service *AuthService) Register(email, password, name string) (string, error) {
+func (service *AuthService) Registration(email, password, name string) (string, error) {
 	existedUser, _ := service.UserRepository.FindByEmail(email)
 	if existedUser != nil {
 		return "", errors.New("user already exists")
@@ -39,14 +40,14 @@ func (service *AuthService) Register(email, password, name string) (string, erro
 	if err != nil {
 		return "", err
 	}
-	user := &user.User{
+	userModel := &user.User{
 		Email:    email,
 		Password: string(hashedPassword),
 		Name:     name,
 	}
-	_, err = service.UserRepository.Create(user)
+	_, err = service.UserRepository.Create(userModel)
 	if err != nil {
 		return "", err
 	}
-	return user.Email, nil
+	return userModel.Email, nil
 }

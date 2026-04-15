@@ -20,18 +20,18 @@ type AuthHandler struct {
 
 func NewAuthHandler(router *http.ServeMux, deps AuthHandlerDeps) {
 	handler := &AuthHandler{deps.AuthService, deps.Config}
-	router.HandleFunc("POST /auth/login", handler.login())
-	router.HandleFunc("POST /auth/register", handler.register())
+	router.HandleFunc("POST /auth/login", handler.Login())
+	router.HandleFunc("POST /auth/register", handler.Register())
 }
 
-func (auth *AuthHandler) login() http.HandlerFunc {
+func (auth *AuthHandler) Login() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := req.HandleBody[LoginRequest](&w, r)
 		if err != nil {
 			return
 		}
 
-		_, err = auth.Login(body.Email, body.Password)
+		_, err = auth.SearchLogin(body.Email, body.Password)
 		if err != nil {
 			res.Json(w, err.Error(), http.StatusUnauthorized)
 			return
@@ -50,14 +50,14 @@ func (auth *AuthHandler) login() http.HandlerFunc {
 	}
 }
 
-func (auth *AuthHandler) register() http.HandlerFunc {
+func (auth *AuthHandler) Register() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		body, err := req.HandleBody[RegisterRequest](&w, r)
 		if err != nil {
 			return
 		}
 
-		_, err = auth.Register(body.Email, body.Password, body.Name)
+		_, err = auth.Registration(body.Email, body.Password, body.Name)
 		if err != nil {
 			res.Json(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -70,6 +70,6 @@ func (auth *AuthHandler) register() http.HandlerFunc {
 		}
 
 		data := RegisterResponse{Token: token}
-		res.Json(w, data, http.StatusOK)
+		res.Json(w, data, http.StatusCreated)
 	}
 }
